@@ -72,7 +72,7 @@ describe('AppealComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const heading = el().querySelector('h2')!;
+    const heading = el().querySelector('h1')!;
     expect(heading.textContent).toContain('Appeal');
     expect(heading.id).toBeTruthy();
     const region = testid('appeal-view')!;

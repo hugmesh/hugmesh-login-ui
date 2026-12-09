@@ -91,8 +91,10 @@
 
   // WCAG 1.4.1 — the disabled cue is dimming + the not-allowed cursor, never
   // colour alone.
+  // 0.5 left a disabled primary button almost unreadable on the dark shell; 0.65 keeps the
+  // dimmed cue (disabled controls are exempt from 1.4.3) while the label stays legible.
   &[disabled] {
-    opacity: 0.5;
+    opacity: 0.65;
     cursor: not-allowed;
   }
 

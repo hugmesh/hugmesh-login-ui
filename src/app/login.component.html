@@ -3,7 +3,50 @@
 <section class="hug-login" data-testid="login-view" aria-labelledby="hug-login-heading">
   <h2 id="hug-login-heading" i18n="Heading of the sign-in page|@@login.heading">Sign in to {{ brand }}</h2>
 
-  @if (!pending()) {
+  @if (mustChangePassword()) {
+    <!-- FIRST PASSWORD: an admin created this account or reset its password, so user-bff
+         (must_change_password) lets it do nothing else until the member chooses their own.
+         The password just used to sign in is the "current password"; it is not asked again. -->
+    <p class="form-help" id="hug-first-password-intro" data-testid="first-password-intro"
+       i18n="Instruction on the choose-your-own-password form after an admin set the password|@@login.firstPassword.intro">
+      You signed in with a password an admin gave you. Choose your own to continue; it replaces the one you were given.
+    </p>
+
+    <form (ngSubmit)="chooseOwnPassword()" novalidate data-testid="first-password-form">
+      <label for="hug-first-password-new" i18n="Label for the new password field|@@login.firstPassword.new.label">New password</label>
+      <input
+        id="hug-first-password-new"
+        name="newPassword"
+        type="password"
+        autocomplete="new-password"
+        data-testid="first-password-new"
+        [(ngModel)]="newPassword"
+        [attr.aria-invalid]="error() ? 'true' : null"
+        [attr.aria-describedby]="(error() ? 'hug-login-error ' : '') + 'hug-first-password-intro'"
+      />
+
+      <label for="hug-first-password-confirm" i18n="Label for the repeat-new-password field|@@login.firstPassword.confirm.label">Type it again</label>
+      <input
+        id="hug-first-password-confirm"
+        name="confirmPassword"
+        type="password"
+        autocomplete="new-password"
+        data-testid="first-password-confirm"
+        [(ngModel)]="confirmPassword"
+      />
+
+      <button
+        type="submit"
+        class="hug-btn primary"
+        data-testid="first-password-submit"
+        aria-describedby="hug-first-password-intro"
+        [disabled]="busy() || !newPassword || !confirmPassword"
+        i18n="Submit button on the choose-your-own-password form|@@login.firstPassword.submit"
+      >
+        Save my password
+      </button>
+    </form>
+  } @else if (!pending()) {
     @if (!mfaRequired()) {
       @if (showRolePicker()) {
         <!-- PASSWORDLESS local-role picker: the local Studio agent

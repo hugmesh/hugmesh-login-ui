@@ -505,9 +505,45 @@
         <source>Sign in to <ph id="0" equiv="INTERPOLATION" disp="{{ brand }}"/></source>
       </segment>
     </unit>
+    <unit id="login.firstPassword.intro">
+      <notes>
+        <note category="location">src/app/login.component.html:12,16</note>
+        <note category="meaning">Instruction on the choose-your-own-password form after an admin set the password</note>
+      </notes>
+      <segment>
+        <source> You signed in with a password an admin gave you. Choose your own to continue; it replaces the one you were given. </source>
+      </segment>
+    </unit>
+    <unit id="login.firstPassword.new.label">
+      <notes>
+        <note category="location">src/app/login.component.html:16,21</note>
+        <note category="meaning">Label for the new password field</note>
+      </notes>
+      <segment>
+        <source>New password</source>
+      </segment>
+    </unit>
+    <unit id="login.firstPassword.confirm.label">
+      <notes>
+        <note category="location">src/app/login.component.html:28,33</note>
+        <note category="meaning">Label for the repeat-new-password field</note>
+      </notes>
+      <segment>
+        <source>Type it again</source>
+      </segment>
+    </unit>
+    <unit id="login.firstPassword.submit">
+      <notes>
+        <note category="location">src/app/login.component.html:46,52</note>
+        <note category="meaning">Submit button on the choose-your-own-password form</note>
+      </notes>
+      <segment>
+        <source> Save my password </source>
+      </segment>
+    </unit>
     <unit id="login.intro">
       <notes>
-        <note category="location">src/app/login.component.html:28,31</note>
+        <note category="location">src/app/login.component.html:71,74</note>
         <note category="meaning">Instruction under the sign-in heading</note>
       </notes>
       <segment>
@@ -516,7 +552,7 @@
     </unit>
     <unit id="login.username.label">
       <notes>
-        <note category="location">src/app/login.component.html:32,37</note>
+        <note category="location">src/app/login.component.html:75,80</note>
         <note category="meaning">Label for the username field</note>
       </notes>
       <segment>
@@ -525,7 +561,7 @@
     </unit>
     <unit id="login.username.placeholder">
       <notes>
-        <note category="location">src/app/login.component.html:41,44</note>
+        <note category="location">src/app/login.component.html:84,87</note>
         <note category="meaning">Placeholder in the username field</note>
       </notes>
       <segment>
@@ -534,7 +570,7 @@
     </unit>
     <unit id="login.password.label">
       <notes>
-        <note category="location">src/app/login.component.html:48,53</note>
+        <note category="location">src/app/login.component.html:91,96</note>
         <note category="meaning">Label for the password field</note>
       </notes>
       <segment>
@@ -543,7 +579,7 @@
     </unit>
     <unit id="login.password.placeholder">
       <notes>
-        <note category="location">src/app/login.component.html:57,60</note>
+        <note category="location">src/app/login.component.html:100,103</note>
         <note category="meaning">Placeholder in the password field</note>
       </notes>
       <segment>
@@ -552,7 +588,7 @@
     </unit>
     <unit id="login.submit">
       <notes>
-        <note category="location">src/app/login.component.html:72,77</note>
+        <note category="location">src/app/login.component.html:115,120</note>
         <note category="meaning">Submit button on the sign-in form</note>
       </notes>
       <segment>
@@ -561,7 +597,7 @@
     </unit>
     <unit id="login.mfa.intro">
       <notes>
-        <note category="location">src/app/login.component.html:81,86</note>
+        <note category="location">src/app/login.component.html:124,129</note>
         <note category="meaning">Instruction shown when sign-in needs a second factor</note>
       </notes>
       <segment>
@@ -570,7 +606,7 @@
     </unit>
     <unit id="login.mfa.code.label">
       <notes>
-        <note category="location">src/app/login.component.html:86,92</note>
+        <note category="location">src/app/login.component.html:129,135</note>
         <note category="meaning">Label for the two-factor passcode field</note>
       </notes>
       <segment>
@@ -579,7 +615,7 @@
     </unit>
     <unit id="login.mfa.code.placeholder">
       <notes>
-        <note category="location">src/app/login.component.html:96,99</note>
+        <note category="location">src/app/login.component.html:139,142</note>
         <note category="meaning">Placeholder in the two-factor passcode field</note>
       </notes>
       <segment>
@@ -588,7 +624,7 @@
     </unit>
     <unit id="login.mfa.submit">
       <notes>
-        <note category="location">src/app/login.component.html:111,117</note>
+        <note category="location">src/app/login.component.html:154,160</note>
         <note category="meaning">Submit button on the two-factor passcode form</note>
       </notes>
       <segment>
@@ -597,7 +633,7 @@
     </unit>
     <unit id="login.complete.greeting">
       <notes>
-        <note category="location">src/app/login.component.html:118,126</note>
+        <note category="location">src/app/login.component.html:161,169</note>
         <note category="meaning">Greeting on the complete-registration card. {{PLACEHOLDER}} is the user&apos;s account label</note>
       </notes>
       <segment>
@@ -610,7 +646,7 @@
     </unit>
     <unit id="login.complete.fieldset.legend">
       <notes>
-        <note category="location">src/app/login.component.html:127,130</note>
+        <note category="location">src/app/login.component.html:170,173</note>
         <note category="meaning">Legend of the name fieldset on the complete-registration card</note>
       </notes>
       <segment>
@@ -619,7 +655,7 @@
     </unit>
     <unit id="login.complete.displayName.label">
       <notes>
-        <note category="location">src/app/login.component.html:129,134</note>
+        <note category="location">src/app/login.component.html:172,177</note>
         <note category="meaning">Label for the display-name field</note>
       </notes>
       <segment>
@@ -628,7 +664,7 @@
     </unit>
     <unit id="login.complete.displayName.placeholder">
       <notes>
-        <note category="location">src/app/login.component.html:139,144</note>
+        <note category="location">src/app/login.component.html:182,187</note>
         <note category="meaning">Placeholder in the display-name field</note>
       </notes>
       <segment>
@@ -637,7 +673,7 @@
     </unit>
     <unit id="login.complete.displayName.help">
       <notes>
-        <note category="location">src/app/login.component.html:148,155</note>
+        <note category="location">src/app/login.component.html:191,198</note>
         <note category="meaning">Help text under the display-name field</note>
       </notes>
       <segment>
@@ -646,7 +682,7 @@
     </unit>
     <unit id="login.complete.screenReaderName.label">
       <notes>
-        <note category="location">src/app/login.component.html:156,161</note>
+        <note category="location">src/app/login.component.html:199,204</note>
         <note category="meaning">Label for the ASCII screen-reader name field</note>
       </notes>
       <segment>
@@ -655,7 +691,7 @@
     </unit>
     <unit id="login.complete.screenReaderName.placeholder">
       <notes>
-        <note category="location">src/app/login.component.html:168,174</note>
+        <note category="location">src/app/login.component.html:211,217</note>
         <note category="meaning">Placeholder in the ASCII screen-reader name field</note>
       </notes>
       <segment>
@@ -664,7 +700,7 @@
     </unit>
     <unit id="login.complete.help">
       <notes>
-        <note category="location">src/app/login.component.html:182,189</note>
+        <note category="location">src/app/login.component.html:225,232</note>
         <note category="meaning">Help text describing what the Complete registration button does</note>
       </notes>
       <segment>
@@ -673,7 +709,7 @@
     </unit>
     <unit id="login.complete.submit">
       <notes>
-        <note category="location">src/app/login.component.html:194,203</note>
+        <note category="location">src/app/login.component.html:237,246</note>
         <note category="meaning">Button that finishes registration</note>
       </notes>
       <segment>
@@ -682,7 +718,7 @@
     </unit>
     <unit id="login.forgotLink">
       <notes>
-        <note category="location">src/app/login.component.html:218,222</note>
+        <note category="location">src/app/login.component.html:261,265</note>
         <note category="meaning">Link to the forgot-password page, shown under the sign-in form</note>
       </notes>
       <segment>
@@ -691,7 +727,7 @@
     </unit>
     <unit id="login.appealLink">
       <notes>
-        <note category="location">src/app/login.component.html:224,228</note>
+        <note category="location">src/app/login.component.html:267,271</note>
         <note category="meaning">Link to the appeal page, shown under the sign-in form</note>
       </notes>
       <segment>
@@ -700,7 +736,7 @@
     </unit>
     <unit id="login.securityLink">
       <notes>
-        <note category="location">src/app/login.component.html:239,245</note>
+        <note category="location">src/app/login.component.html:282,288</note>
         <note category="meaning">Link to the account security / MFA page</note>
       </notes>
       <segment>
@@ -718,7 +754,7 @@
     </unit>
     <unit id="login.error.mfaCodeRequired">
       <notes>
-        <note category="location">src/app/login.component.ts:235</note>
+        <note category="location">src/app/login.component.ts:244</note>
         <note category="meaning">Validation error when the two-factor passcode field is empty</note>
       </notes>
       <segment>
@@ -727,16 +763,61 @@
     </unit>
     <unit id="login.error.credentialsRequired">
       <notes>
-        <note category="location">src/app/login.component.ts:239</note>
+        <note category="location">src/app/login.component.ts:248</note>
         <note category="meaning">Validation error when username or password is missing</note>
       </notes>
       <segment>
         <source>Enter your username and password.</source>
       </segment>
     </unit>
-    <unit id="login.error.localRoleNeedsMfa">
+    <unit id="login.firstPassword.rule.length">
+      <notes>
+        <note category="location">src/app/login.component.ts:300</note>
+        <note category="meaning">Rule shown under the choose-your-password form</note>
+      </notes>
+      <segment>
+        <source>Use 12 to 128 characters.</source>
+      </segment>
+    </unit>
+    <unit id="login.firstPassword.rule.spaces">
+      <notes>
+        <note category="location">src/app/login.component.ts:303</note>
+        <note category="meaning">Rule shown when the new password contains a space</note>
+      </notes>
+      <segment>
+        <source>A password cannot contain spaces.</source>
+      </segment>
+    </unit>
+    <unit id="login.firstPassword.rule.same">
       <notes>
         <note category="location">src/app/login.component.ts:306</note>
+        <note category="meaning">Rule shown when the new password equals the one an admin gave</note>
+      </notes>
+      <segment>
+        <source>Choose a password different from the one you were given.</source>
+      </segment>
+    </unit>
+    <unit id="login.firstPassword.rule.match">
+      <notes>
+        <note category="location">src/app/login.component.ts:309</note>
+        <note category="meaning">Rule shown when the two new-password fields differ</note>
+      </notes>
+      <segment>
+        <source>The two passwords do not match.</source>
+      </segment>
+    </unit>
+    <unit id="login.firstPassword.failed">
+      <notes>
+        <note category="location">src/app/login.component.ts:326</note>
+        <note category="meaning">Shown when choosing a new password failed. {{PLACEHOLDER}} is the server&apos;s reason, not translated</note>
+      </notes>
+      <segment>
+        <source>Your password was not changed: <ph id="0" equiv="reason" disp="r.error ?? &apos;&apos;"/></source>
+      </segment>
+    </unit>
+    <unit id="login.error.localRoleNeedsMfa">
+      <notes>
+        <note category="location">src/app/login.component.ts:362</note>
         <note category="meaning">Shown when a passwordless local role needs a two-factor code the handoff cannot carry</note>
       </notes>
       <segment>
@@ -745,7 +826,7 @@
     </unit>
     <unit id="login.error.signInFailed">
       <notes>
-        <note category="location">src/app/login.component.ts:329</note>
+        <note category="location">src/app/login.component.ts:385</note>
         <note category="description">Sign-in failure. {{PLACEHOLDER}} is the server&apos;s error token, not translated</note>
       </notes>
       <segment>
@@ -754,7 +835,7 @@
     </unit>
     <unit id="login.error.unavailable">
       <notes>
-        <note category="location">src/app/login.component.ts:334</note>
+        <note category="location">src/app/login.component.ts:390</note>
         <note category="meaning">Shown when the sign-in backend is switched off or unreachable</note>
       </notes>
       <segment>
@@ -763,7 +844,7 @@
     </unit>
     <unit id="login.error.displayNameRequired">
       <notes>
-        <note category="location">src/app/login.component.ts:354</note>
+        <note category="location">src/app/login.component.ts:410</note>
         <note category="meaning">Validation error when the display name is blank</note>
       </notes>
       <segment>

@@ -82,15 +82,6 @@ export class LoginComponent implements OnInit {
   /** The MFA factor types the BFF offered (echoed back on the passcode re-POST). */
   readonly mfaTypes = signal<string[]>([]);
 
-  /** Set after a password sign-in when user-bff says this account must choose its own password first (an admin
-   *  created it or reset it). The view swaps to the choose-a-password form; nothing else is reachable until then. */
-  readonly mustChangePassword = signal(false);
-  newPassword = '';
-  confirmPassword = '';
-  /** The password just typed to sign in: the "current password" the change needs, so it is not asked twice.
-   *  Held only while the choose-a-password form is up. */
-  private firstPassword = '';
-
   /** PASSWORDLESS local-login state (login-ui's half of the local-secrets flow).
    *  The local Studio agent (127.0.0.1:27621) is probed once on init; when it
    *  advertises one or more roles the sign-in slot renders the {@link
@@ -281,55 +272,8 @@ export class LoginComponent implements OnInit {
     // navigate by registration status. A not-fully-registered session falls
     // through to the pending() complete-registration card (no navigation).
     this.mfaRequired.set(false);
-    const typed = this.password;
     this.password = '';
     this.mfaCode = '';
-    if (await this.bff.passwordChangeRequired()) {
-      // An admin gave this account its password: choose your own before going on.
-      this.firstPassword = typed;
-      this.mustChangePassword.set(true);
-      return;
-    }
-    if (this.session.fullyRegistered()) this.goToHost();
-  }
-
-  /** Why the choose-a-password form cannot be sent yet, or '' when it can. */
-  newPasswordProblem(): string {
-    const pw = this.newPassword;
-    if (pw.length < 12 || pw.length > 128) {
-      return $localize`:Rule shown under the choose-your-password form|@@login.firstPassword.rule.length:Use 12 to 128 characters.`;
-    }
-    if (/\s/.test(pw)) {
-      return $localize`:Rule shown when the new password contains a space|@@login.firstPassword.rule.spaces:A password cannot contain spaces.`;
-    }
-    if (pw === this.firstPassword) {
-      return $localize`:Rule shown when the new password equals the one an admin gave|@@login.firstPassword.rule.same:Choose a password different from the one you were given.`;
-    }
-    if (pw !== this.confirmPassword) {
-      return $localize`:Rule shown when the two new-password fields differ|@@login.firstPassword.rule.match:The two passwords do not match.`;
-    }
-    return '';
-  }
-
-  /** Send the member's own password (user-bff checks the given one and clears the must-change flag), then go on. */
-  async chooseOwnPassword(): Promise<void> {
-    const problem = this.newPasswordProblem();
-    if (problem) {
-      this.error.set(problem);
-      return;
-    }
-    this.error.set('');
-    this.busy.set(true);
-    const r = await this.bff.changeOwnPassword(this.firstPassword, this.newPassword);
-    this.busy.set(false);
-    if (!r.ok) {
-      this.error.set($localize`:Shown when choosing a new password failed. {{PLACEHOLDER}} is the server's reason, not translated|@@login.firstPassword.failed:Your password was not changed: ${r.error ?? ''}:reason:`);
-      return;
-    }
-    this.firstPassword = '';
-    this.newPassword = '';
-    this.confirmPassword = '';
-    this.mustChangePassword.set(false);
     if (this.session.fullyRegistered()) this.goToHost();
   }
 

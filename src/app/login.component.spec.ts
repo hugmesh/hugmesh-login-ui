@@ -34,9 +34,7 @@ describe('LoginComponent', () => {
   };
 
   beforeEach(async () => {
-    bff = jasmine.createSpyObj<BffService>('BffService', ['login', 'loginLocal', 'completeRegistration',
-      'passwordChangeRequired', 'changeOwnPassword']);
-    bff.passwordChangeRequired.and.resolveTo(false);
+    bff = jasmine.createSpyObj<BffService>('BffService', ['login', 'loginLocal', 'completeRegistration']);
     // No local agent by default → roles() resolves [] → the password form renders.
     localAgent = jasmine.createSpyObj<LocalAgentService>('LocalAgentService', ['roles', 'handoff']);
     localAgent.roles.and.resolveTo([]);
@@ -214,76 +212,6 @@ describe('LoginComponent', () => {
   // contract that submit() had never implemented (users saw
   // "Sign-in failed: account_banned").
   // =====================================================================
-
-  describe('first password: an admin set it, so the member chooses their own', () => {
-    async function signInWithGivenPassword(): Promise<void> {
-      bff.login.and.resolveTo({ ok: true, registrationComplete: true, status: 'active' });
-      bff.passwordChangeRequired.and.resolveTo(true);
-      spyOn(sessionStub, 'fullyRegistered').and.returnValue(true);
-      component.username = 'lavender';
-      component.password = 'given-by-admin-1';
-      await component.submit();
-      fixture.detectChanges();
-    }
-
-    function el(id: string): HTMLElement | null {
-      return (fixture.nativeElement as HTMLElement).querySelector(`[data-testid="${id}"]`);
-    }
-
-    it('swaps to the choose-a-password form instead of going home', async () => {
-      await signInWithGivenPassword();
-      expect(component.mustChangePassword()).toBeTrue();
-      expect(hardNav.navigate).not.toHaveBeenCalled();
-      expect(el('first-password-form')).not.toBeNull();
-      expect(el('login-submit')).withContext('the sign-in form is gone').toBeNull();
-    });
-
-    it('sends the given password as the current one, then goes home', async () => {
-      await signInWithGivenPassword();
-      bff.changeOwnPassword.and.resolveTo({ ok: true });
-      component.newPassword = 'my-own-password-1';
-      component.confirmPassword = 'my-own-password-1';
-      await component.chooseOwnPassword();
-      expect(bff.changeOwnPassword).toHaveBeenCalledWith('given-by-admin-1', 'my-own-password-1');
-      expect(component.mustChangePassword()).toBeFalse();
-      expect(hardNav.navigate).toHaveBeenCalledWith('/');
-    });
-
-    it('refuses a short, spaced, repeated or mismatched password without calling the BFF', async () => {
-      await signInWithGivenPassword();
-      for (const [pw, again] of [['short', 'short'], ['has a space 123', 'has a space 123'],
-        ['given-by-admin-1', 'given-by-admin-1'], ['my-own-password-1', 'my-own-password-2']]) {
-        component.newPassword = pw;
-        component.confirmPassword = again;
-        await component.chooseOwnPassword();
-        expect(component.error()).withContext(pw).not.toBe('');
-      }
-      expect(bff.changeOwnPassword).not.toHaveBeenCalled();
-      expect(component.mustChangePassword()).toBeTrue();
-    });
-
-    it("shows the server's refusal and stays on the form", async () => {
-      await signInWithGivenPassword();
-      bff.changeOwnPassword.and.resolveTo({ ok: false, error: 'password too weak' });
-      component.newPassword = 'my-own-password-1';
-      component.confirmPassword = 'my-own-password-1';
-      await component.chooseOwnPassword();
-      fixture.detectChanges();
-      expect(component.error()).toContain('password too weak');
-      expect(el('login-error')?.getAttribute('role')).toBe('alert');
-      expect(hardNav.navigate).not.toHaveBeenCalled();
-    });
-
-    it('goes straight home when the flag is not set', async () => {
-      bff.login.and.resolveTo({ ok: true, registrationComplete: true, status: 'active' });
-      spyOn(sessionStub, 'fullyRegistered').and.returnValue(true);
-      component.username = 'alice';
-      component.password = 's3cret';
-      await component.submit();
-      expect(component.mustChangePassword()).toBeFalse();
-      expect(hardNav.navigate).toHaveBeenCalledWith('/');
-    });
-  });
 
   describe('blocked account (banned/suspended) sign-in routes to the appeal page', () => {
     it('routes a banned sign-in to /login/appeal with the reason and shows NO error', async () => {

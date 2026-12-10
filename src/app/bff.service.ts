@@ -1,4 +1,3 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { SessionService, SnapSession } from './session.service';
@@ -122,8 +121,6 @@ export class BffService {
   private readonly localAgent = inject(LocalAgentService);
   private readonly auth = inject(AuthControllerService);
   private readonly appeals = inject(AccountAppealUserControllerService);
-  /** user-bff's own profile endpoints are not in the admin-bff contract the generated clients come from. */
-  private readonly http = inject(HttpClient);
 
   constructor() {
     // Pin the generated clients to the host-provided BFF origin so the wire URLs
@@ -361,37 +358,6 @@ export class BffService {
    *  set in one round-trip. The admin-bff AuthController register/complete DTO
    *  accepts + forwards these to the user-bff profile (`screen_reader_name`
    *  column exists — user-bff changeset 008). */
-  /**
-   * Must this account choose its own password before anything else? True only when user-bff says so: an admin
-   * created the account or reset its password (Casdoor's `must_change_password`). Any failure answers false, the
-   * same "never lock anyone out" rule user-bff applies.
-   */
-  async passwordChangeRequired(): Promise<boolean> {
-    try {
-      const r = await firstValueFrom(this.http.get<{ required?: boolean }>(
-        `${CFG.bff}/bff/user/profile/password/required`, { withCredentials: true }));
-      return r?.required === true;
-    } catch {
-      return false;
-    }
-  }
-
-  /**
-   * Change the signed-in account's own password (user-bff relays it to Casdoor, which checks the current one;
-   * the change also clears `must_change_password`). Answers the server's refusal text on failure.
-   */
-  async changeOwnPassword(oldPassword: string, newPassword: string): Promise<{ ok: boolean; error?: string }> {
-    try {
-      await firstValueFrom(this.http.post(`${CFG.bff}/bff/user/profile/password`, { oldPassword, newPassword },
-        { withCredentials: true, headers: this.session.csrfHeader() }));
-      return { ok: true };
-    } catch (e) {
-      const f = bffFailure(e);
-      const why = f.body['message'] ?? f.body['detail'] ?? f.body['error'];
-      return { ok: false, error: typeof why === 'string' && why ? why : `HTTP ${f.status}` };
-    }
-  }
-
   async completeRegistration(identity?: RegistrationIdentity): Promise<void> {
     // /bff/register/** is a cookie-mint endpoint (CSRF-exempt); auth is the bff_ cookie.
     // The response was already ignored here, and `fetch` resolved for a non-OK one;

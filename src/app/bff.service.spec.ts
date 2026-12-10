@@ -579,4 +579,40 @@ describe('BffService (cookie custody: credentials + CSRF on mutations)', () => {
     expect((init.headers as Record<string, string>)['X-CSRF-TOKEN']).toBeUndefined();
   });
 
+
+  describe('first password (must_change_password)', () => {
+    it('asks user-bff with the cookie and reads {required}', async () => {
+      const p = service.passwordChangeRequired();
+      const req = await nextRequest('/bff/user/profile/password/required');
+      expect(req.request.method).toBe('GET');
+      expect(req.request.withCredentials).toBeTrue();
+      req.flush({ required: true });
+      expect(await p).toBeTrue();
+    });
+
+    it('answers false when user-bff fails, so nobody is locked out', async () => {
+      const p = service.passwordChangeRequired();
+      (await nextRequest('/bff/user/profile/password/required')).flush({}, { status: 500, statusText: 'Boom' });
+      expect(await p).toBeFalse();
+    });
+
+    it('POSTs {oldPassword,newPassword} with the CSRF header and reports success', async () => {
+      spyOnProperty(document, 'cookie', 'get').and.returnValue('XSRF-TOKEN=tok-123');
+      const p = service.changeOwnPassword('given-1234567', 'mine-1234567');
+      const req = await nextRequest('/bff/user/profile/password');
+      expect(req.request.method).toBe('POST');
+      expect(req.request.withCredentials).toBeTrue();
+      expect(req.request.headers.get('X-CSRF-TOKEN')).toBe('tok-123');
+      expect(req.request.body).toEqual({ oldPassword: 'given-1234567', newPassword: 'mine-1234567' });
+      req.flush({ op: 'password-change', status: 'submitted', casdoor: 'live' });
+      expect(await p).toEqual({ ok: true });
+    });
+
+    it("carries the server's refusal text", async () => {
+      const p = service.changeOwnPassword('given-1234567', 'mine-1234567');
+      (await nextRequest('/bff/user/profile/password')).flush({ message: 'set-password was refused: weak' },
+        { status: 400, statusText: 'Bad Request' });
+      expect(await p).toEqual({ ok: false, error: 'set-password was refused: weak' });
+    });
+  });
 });

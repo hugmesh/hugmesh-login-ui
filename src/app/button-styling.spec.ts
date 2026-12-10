@@ -97,7 +97,8 @@ describe('button styling convention', () => {
     };
 
     beforeEach(async () => {
-      const bff = jasmine.createSpyObj<BffService>('BffService', ['login', 'loginLocal', 'completeRegistration']);
+      const bff = jasmine.createSpyObj<BffService>('BffService', ['login', 'loginLocal', 'completeRegistration',
+        'passwordChangeRequired', 'changeOwnPassword']);
       const localAgent = jasmine.createSpyObj<LocalAgentService>('LocalAgentService', ['roles', 'handoff']);
       localAgent.roles.and.resolveTo([]);
       const announcements = jasmine.createSpyObj<PublicAnnouncementsService>('PublicAnnouncementsService', ['login']);

@@ -393,6 +393,40 @@ describe('LoginBackgroundComponent', () => {
     expect(fixture.componentInstance.effectRunning()).toBeTrue();
   });
 
+  it('runs a canvas-<id> theme effect as an overlay on the themed gradient, with no WebGL', async () => {
+    webgl.and.returnValue(false);
+    setThemeEffect('canvas-stars');
+    const host = await mount();
+
+    expect(host.querySelector('[data-testid="login-background-canvas"]')).not.toBeNull();
+    expect(loader).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.activePreset()).toBe('static');
+  });
+
+  it('removes the canvas when the theme moves to a gradient, and never leaves two', async () => {
+    setThemeEffect('canvas-snow');
+    const host = await mount();
+    expect(host.querySelectorAll('canvas').length).toBe(1);
+
+    setThemeEffect('gradient');
+    await new Promise((r) => setTimeout(r, 60));
+    fixture.detectChanges();
+    expect(host.querySelectorAll('[data-testid="login-background-canvas"]').length).toBe(0);
+  });
+
+  it('a pinned preset outranks a canvas theme effect', async () => {
+    setConfig({ __HUG_BG_EFFECT__: 'static' });
+    setThemeEffect('canvas-hearts');
+    const host = await mount();
+    expect(host.querySelector('[data-testid="login-background-canvas"]')).toBeNull();
+  });
+
+  it('an unknown canvas-<id> degrades to the plain gradient', async () => {
+    setThemeEffect('canvas-confetti-cannon');
+    const host = await mount();
+    expect(host.querySelector('[data-testid="login-background-canvas"]')).toBeNull();
+  });
+
   it('reads the --hug-bg-effect runtime twin when only it is set', async () => {
     // The generator emits every --sd-* token a second time under --hug-*; a
     // hand-written theme may set either half of the pair.

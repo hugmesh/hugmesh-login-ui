@@ -15,6 +15,8 @@ import {
   hexToInt,
 } from './theme-tokens';
 
+import { CANVAS_EFFECT_IDS } from './canvas-effects';
+
 /**
  * The animated presets. This list is EMPIRICAL, not aspirational: every id here was
  * verified to actually render against the three.js revision this repo ships (see
@@ -110,7 +112,19 @@ export function parseBackgroundPreset(raw: unknown): BackgroundPresetId | null {
  * `null` is a third state — the theme said nothing — which matters because it is the
  * one case where a consumer's own default (here: `fog`) still applies.
  */
-export type ThemeBackgroundEffect = BackgroundEffectId | 'gradient';
+export type ThemeBackgroundEffect = BackgroundEffectId | CanvasThemeEffect | 'gradient';
+
+/** A `canvas-<id>` declaration this build renders (see canvas-effects.ts). */
+export type CanvasThemeEffect = `canvas-${(typeof CANVAS_EFFECT_IDS)[number]}`;
+
+/** True for a `canvas-<id>` declaration this build renders. */
+export function isCanvasThemeEffect(effect: ThemeBackgroundEffect | null): effect is CanvasThemeEffect {
+  return (
+    effect !== null &&
+    effect.startsWith('canvas-') &&
+    (CANVAS_EFFECT_IDS as readonly string[]).includes(effect.slice('canvas-'.length))
+  );
+}
 
 /**
  * The custom properties the declaration arrives on, in the order they are tried.
@@ -159,6 +173,10 @@ export function parseThemeBackgroundEffect(raw: unknown): ThemeBackgroundEffect 
     const id = value.slice('vanta-'.length);
     if ((BACKGROUND_EFFECT_IDS as readonly string[]).includes(id)) return id as BackgroundEffectId;
   }
+  if (value.startsWith('canvas-')) {
+    const id = value.slice('canvas-'.length);
+    if ((CANVAS_EFFECT_IDS as readonly string[]).includes(id)) return `canvas-${id}` as CanvasThemeEffect;
+  }
   return 'gradient';
 }
 
@@ -179,7 +197,8 @@ export function themeEffectPreset(
   hasImage: boolean,
 ): BackgroundPresetId {
   if (effect === null) return hasImage ? 'image' : DEFAULT_BACKGROUND_PRESET;
-  if (effect === 'gradient') return hasImage ? 'image' : 'static';
+  // A canvas effect is an overlay on the themed gradient (or the image), not a preset of its own.
+  if (effect === 'gradient' || isCanvasThemeEffect(effect)) return hasImage ? 'image' : 'static';
   return effect;
 }
 

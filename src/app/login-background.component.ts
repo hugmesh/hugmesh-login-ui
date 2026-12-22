@@ -29,7 +29,6 @@ import {
   resolveBackgroundPreset,
   safeBackgroundImageUrl,
   themeEffectPreset,
-  isCanvasThemeEffect,
   vantaOptionsFor,
 } from './background.types';
 import {
@@ -43,7 +42,6 @@ import {
   loadVantaEffect,
   webglAvailable,
 } from './vanta-effects';
-import { CanvasEffectHandle, createCanvasEffect } from './canvas-effects';
 
 /**
  * The Vanta loader, behind a token so a spec can drive the whole lifecycle without a
@@ -169,9 +167,6 @@ export class LoginBackgroundComponent implements OnInit, AfterViewInit, OnDestro
   private teardown: Array<() => void> = [];
   private paletteFrame = 0;
   private viewReady = false;
-  /** The running Canvas-2D theme effect (`--sd-bg-effect: canvas-<id>`), and its element. */
-  private canvasHandle: CanvasEffectHandle | null = null;
-  private canvasEl: HTMLCanvasElement | null = null;
 
   constructor() {
     // A theme change restyles a RUNNING effect in place: all four shipped effects
@@ -181,7 +176,6 @@ export class LoginBackgroundComponent implements OnInit, AfterViewInit, OnDestro
     // cannot push fog's options into waves.
     effect(() => {
       const palette = this.palette();
-      this.canvasHandle?.setPalette(palette);
       const running = this.instance;
       const id = this.instanceEffect;
       if (!running || !id || id !== this.activePreset()) return;
@@ -211,7 +205,6 @@ export class LoginBackgroundComponent implements OnInit, AfterViewInit, OnDestro
 
   ngOnDestroy(): void {
     this.stopEffect();
-    this.stopCanvas();
     for (const off of this.teardown) off();
     this.teardown = [];
     for (const observer of this.observers) observer.disconnect();
@@ -351,19 +344,16 @@ export class LoginBackgroundComponent implements OnInit, AfterViewInit, OnDestro
   private async applyPreset(): Promise<void> {
     if (!this.viewReady) return;
     this.stopEffect();
-    this.stopCanvas();
     this.clearImage();
 
     const preset = this.activePreset();
     if (preset === 'image') {
       await this.applyImage();
-      this.syncCanvas();
       return;
     }
     if (isBackgroundEffect(preset)) {
       await this.startEffect(preset);
     }
-    this.syncCanvas();
     // 'static' needs nothing: the gradient is CSS and has been painted since load.
   }
 
@@ -512,10 +502,8 @@ export class LoginBackgroundComponent implements OnInit, AfterViewInit, OnDestro
     const onChange = (event: MediaQueryListEvent) => {
       this.zone.run(() => {
         this.reducedMotion.set(event.matches);
-        if (event.matches) {
-          this.stopEffect();
-          this.syncCanvas(); // a still frame instead of the animation
-        } else void this.applyPreset();
+        if (event.matches) this.stopEffect();
+        else void this.applyPreset();
       });
     };
     query.addEventListener('change', onChange);
@@ -621,55 +609,8 @@ export class LoginBackgroundComponent implements OnInit, AfterViewInit, OnDestro
       themeEffectPreset(this.themeEffect, !!this.imageUrl()),
       !!this.imageUrl(),
     );
-    if (next === this.activePreset()) {
-      // Same preset (a canvas effect rides on 'static'/'image'), but the overlay may differ.
-      this.syncCanvas();
-      return;
-    }
+    if (next === this.activePreset()) return;
     this.activePreset.set(next);
     void this.applyPreset();
-  }
-
-  // ── Canvas-2D theme effects ─────────────────────────────────
-
-  /**
-   * Run the theme's `canvas-<id>` effect over the themed gradient (or the operator image),
-   * or none. It is an overlay, never a preset: it needs no WebGL, so it also covers the
-   * visitors the Vanta effects degrade for. A pinned preset (env or the visitor's own
-   * pick) outranks the theme, and a Vanta effect already owns the stage when one runs.
-   * Reduced motion draws a single still frame instead of animating.
-   */
-  private syncCanvas(): void {
-    this.stopCanvas();
-    const effect = this.themeEffect;
-    if (!isCanvasThemeEffect(effect) || this.presetPinned || isBackgroundEffect(this.activePreset())) return;
-    if (typeof document === 'undefined') return;
-    const canvas = this.renderer.createElement('canvas') as HTMLCanvasElement;
-    this.renderer.setAttribute(canvas, 'data-testid', 'login-background-canvas');
-    this.renderer.setStyle(canvas, 'position', 'absolute');
-    this.renderer.setStyle(canvas, 'inset', '0');
-    this.renderer.setStyle(canvas, 'width', '100%');
-    this.renderer.setStyle(canvas, 'height', '100%');
-    this.renderer.appendChild(this.stage().nativeElement, canvas);
-    this.canvasEl = canvas;
-    this.zone.runOutsideAngular(() => {
-      this.canvasHandle = createCanvasEffect(
-        effect.slice('canvas-'.length) as Parameters<typeof createCanvasEffect>[0],
-        canvas,
-        this.palette(),
-        { reducedMotion: this.reducedMotion() },
-      );
-    });
-  }
-
-  private stopCanvas(): void {
-    try {
-      this.canvasHandle?.stop();
-    } catch {
-      // A failed stop leaves nothing running worth keeping.
-    }
-    this.canvasHandle = null;
-    this.canvasEl?.remove();
-    this.canvasEl = null;
   }
 }

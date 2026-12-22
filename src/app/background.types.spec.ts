@@ -79,6 +79,12 @@ describe('background.types', () => {
       }
     });
 
+    it('maps canvas-<id> to the canvas effects and degrades an unknown one to gradient', () => {
+      expect(parseThemeBackgroundEffect('canvas-stars')).toBe('canvas-stars');
+      expect(parseThemeBackgroundEffect(' "Canvas-Snow" ')).toBe('canvas-snow');
+      expect(parseThemeBackgroundEffect('canvas-nope')).toBe('gradient');
+    });
+
     it('accepts the two non-animated declarations', () => {
       expect(parseThemeBackgroundEffect('gradient')).toBe('gradient');
       // `none` renders the same as `gradient` here: the static layer IS a themed

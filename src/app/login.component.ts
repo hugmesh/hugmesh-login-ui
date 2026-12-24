@@ -148,6 +148,12 @@ export class LoginComponent implements OnInit {
       this.localRoles.set([]);
     }
     this.oauthProviders.set(await this.bff.oauthProviders());
+    // Already signed in (a Google/Discord return lands here with the cookie set but no form submitted, and so does
+    // a visit to /login with a live session): there is nothing to fill in, so go on to the person's home.
+    const live = await this.session.ensureHydrated();
+    if (live?.registrationComplete === true && !this.mustChangePassword()) {
+      this.goToHost();
+    }
   }
 
   oauthUrl(provider: string): string {

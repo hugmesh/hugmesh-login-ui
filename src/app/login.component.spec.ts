@@ -31,6 +31,7 @@ describe('LoginComponent', () => {
     loggedIn: () => false,
     fullyRegistered: () => false,
     session: () => null as { label: string } | null,
+    ensureHydrated: async () => null as { registrationComplete?: boolean } | null,
   };
 
   beforeEach(async () => {
@@ -217,6 +218,24 @@ describe('LoginComponent', () => {
   // contract that submit() had never implemented (users saw
   // "Sign-in failed: account_banned").
   // =====================================================================
+
+  describe('already signed in', () => {
+    it('goes on to the host instead of showing the form again', async () => {
+      spyOn(sessionStub, 'ensureHydrated').and.resolveTo({ registrationComplete: true });
+      fixture.detectChanges();
+      await fixture.whenStable();
+      await new Promise((r) => setTimeout(r));
+      expect(hardNav.navigate).toHaveBeenCalledWith('/');
+    });
+
+    it('stays put when nobody is signed in or registration is unfinished', async () => {
+      spyOn(sessionStub, 'ensureHydrated').and.resolveTo({ registrationComplete: false });
+      fixture.detectChanges();
+      await fixture.whenStable();
+      await new Promise((r) => setTimeout(r));
+      expect(hardNav.navigate).not.toHaveBeenCalled();
+    });
+  });
 
   describe('Google and Discord sign-in', () => {
     it('shows no provider buttons when the host offers none', async () => {

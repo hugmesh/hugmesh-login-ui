@@ -115,6 +115,16 @@
           Sign in
         </button>
       </form>
+
+      @if (oauthProviders().length > 0) {
+        <!-- Google / Discord: only the ones this host has configured. A full-page navigation to the BFF, which
+             sends the browser to the provider and brings it back signed in (or to ?oauth=<reason>). -->
+        <div class="hug-oauth" data-testid="oauth-methods" role="group" aria-label="Other ways to sign in">
+          @for (p of oauthProviders(); track p) {
+            <a class="hug-btn" [href]="oauthUrl(p)" [attr.data-testid]="'oauth-' + p">{{ oauthLabel(p) }}</a>
+          }
+        </div>
+      }
       }
     } @else {
       <!-- MFA challenge: the BFF answered mfaRequired:true (no session minted).

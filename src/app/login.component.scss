@@ -103,3 +103,15 @@
     color: var(--hug-text-muted);
   }
 }
+
+.hug-oauth {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1rem;
+
+  .hug-btn {
+    text-align: center;
+    text-decoration: none;
+  }
+}

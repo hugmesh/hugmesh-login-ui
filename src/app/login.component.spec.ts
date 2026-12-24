@@ -35,8 +35,11 @@ describe('LoginComponent', () => {
 
   beforeEach(async () => {
     bff = jasmine.createSpyObj<BffService>('BffService', ['login', 'loginLocal', 'completeRegistration',
-      'passwordChangeRequired', 'changeOwnPassword']);
+      'passwordChangeRequired', 'changeOwnPassword', 'oauthProviders', 'oauthStartUrl']);
     bff.passwordChangeRequired.and.resolveTo(false);
+    // No Google/Discord by default: the password form renders alone.
+    bff.oauthProviders.and.resolveTo([]);
+    bff.oauthStartUrl.and.callFake((p: string) => `/bff/oauth/${p}/start`);
     // No local agent by default → roles() resolves [] → the password form renders.
     localAgent = jasmine.createSpyObj<LocalAgentService>('LocalAgentService', ['roles', 'handoff']);
     localAgent.roles.and.resolveTo([]);
@@ -214,6 +217,39 @@ describe('LoginComponent', () => {
   // contract that submit() had never implemented (users saw
   // "Sign-in failed: account_banned").
   // =====================================================================
+
+  describe('Google and Discord sign-in', () => {
+    it('shows no provider buttons when the host offers none', async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('[data-testid="oauth-methods"]')).toBeNull();
+    });
+
+    it('shows one button per offered provider, each a plain link to the BFF start address', async () => {
+      bff.oauthProviders.and.resolveTo(['google', 'discord']);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      await new Promise((r) => setTimeout(r)); // the provider probe runs after the local-agent probe
+      fixture.detectChanges();
+      const g = fixture.nativeElement.querySelector('[data-testid="oauth-google"]') as HTMLAnchorElement;
+      const d = fixture.nativeElement.querySelector('[data-testid="oauth-discord"]') as HTMLAnchorElement;
+      expect(g.getAttribute('href')).toBe('/bff/oauth/google/start');
+      expect(d.getAttribute('href')).toBe('/bff/oauth/discord/start');
+      expect(g.textContent).toContain('Continue with Google');
+      expect(d.textContent).toContain('Continue with Discord');
+    });
+
+    it('explains a refused sign-in from the ?oauth= reason, in words and not a code', async () => {
+      TestBed.inject(ActivatedRoute).snapshot.queryParams = { oauth: 'not_invited' };
+      spyOnProperty(TestBed.inject(ActivatedRoute).snapshot, 'queryParamMap', 'get').and.returnValue(
+        { get: (k: string) => (k === 'oauth' ? 'not_invited' : null) } as never);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(component.error()).toContain('not been invited');
+      expect(component.error()).not.toContain('not_invited');
+    });
+  });
 
   describe('first password: an admin set it, so the member chooses their own', () => {
     async function signInWithGivenPassword(): Promise<void> {

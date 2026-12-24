@@ -189,6 +189,27 @@ export class BffService {
     return body;
   }
 
+  /** The Google/Discord sign-in methods this host offers (empty when none, or when the call fails: purely additive). */
+  async oauthProviders(): Promise<string[]> {
+    try {
+      const r = await fetch(`${CFG.bff}/bff/oauth/providers`, { credentials: 'include' });
+      if (!r.ok) {
+        return [];
+      }
+      const body = (await r.json()) as { providers?: unknown };
+      return Array.isArray(body.providers)
+        ? body.providers.filter((x): x is string => x === 'google' || x === 'discord')
+        : [];
+    } catch {
+      return [];
+    }
+  }
+
+  /** Where the browser goes to sign in with a provider (a full-page navigation, never a fetch). */
+  oauthStartUrl(provider: string): string {
+    return `${CFG.bff}/bff/oauth/${provider}/start`;
+  }
+
   /**
    * Native username/password sign-in against `POST /bff/login` (user-bff, reached
    * via the gateway; permitAll at the BFF security layer). THIS remote's own form

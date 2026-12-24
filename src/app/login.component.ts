@@ -47,6 +47,24 @@ function screenReaderPrompt(): string {
  * REQUIRES an ASCII {@link screenReaderName} so a screen reader has something
  * clean to announce (mirrors the server `ScreenReaderNames` rule).
  */
+/** What to tell a person whose Google/Discord sign-in was refused. Reasons come from the BFF's redirect. */
+function oauthMessage(reason: string): string {
+  switch (reason) {
+    case 'not_invited':
+      return 'That account has not been invited here. Ask a moderator to invite it, or sign in with your password and link it from your account.';
+    case 'denied':
+      return 'Sign-in was cancelled.';
+    case 'expired':
+      return 'That sign-in took too long. Please try again.';
+    case 'unverified':
+      return 'That provider has not verified your email address.';
+    case 'taken':
+      return 'That account is already linked to someone else.';
+    default:
+      return 'Sign-in with that provider did not work. Please try again.';
+  }
+}
+
 @Component({
   selector: 'hug-login',
   standalone: true,
@@ -74,6 +92,8 @@ export class LoginComponent implements OnInit {
   mfaCode = '';
 
   readonly error = signal('');
+  /** Google/Discord, when the host has them configured (BFF: GET /bff/oauth/providers). */
+  readonly oauthProviders = signal<string[]>([]);
   /** True while a /bff/login round-trip is in flight (disables the submit). */
   readonly busy = signal(false);
   /** Set once the BFF answered `mfaRequired:true` — the view swaps to the MFA
@@ -116,6 +136,10 @@ export class LoginComponent implements OnInit {
    *  password form in place — passwordless login is purely additive and MUST
    *  never break normal sign-in. */
   async ngOnInit(): Promise<void> {
+    const why = this.route.snapshot.queryParamMap.get('oauth');
+    if (why) {
+      this.error.set(oauthMessage(why));
+    }
     try {
       this.localRoles.set(await this.localAgent.roles());
     } catch {
@@ -123,6 +147,21 @@ export class LoginComponent implements OnInit {
       // but the probe MUST NEVER break the normal password form under any error.
       this.localRoles.set([]);
     }
+    this.oauthProviders.set(await this.bff.oauthProviders());
+    // Already signed in (a Google/Discord return lands here with the cookie set but no form submitted, and so does
+    // a visit to /login with a live session): there is nothing to fill in, so go on to the person's home.
+    const live = await this.session.ensureHydrated();
+    if (live?.registrationComplete === true && !this.mustChangePassword()) {
+      this.goToHost();
+    }
+  }
+
+  oauthUrl(provider: string): string {
+    return this.bff.oauthStartUrl(provider);
+  }
+
+  oauthLabel(provider: string): string {
+    return provider === 'google' ? 'Continue with Google' : 'Continue with Discord';
   }
 
   /** Logged in but registration not yet completed. */

@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AppComponent } from './app.component';
 import { VANTA_WEBGL_PROBE } from './login-background.component';
+import { MEMBER_THEME_KEY } from './member-theme';
 
 /**
  * The AppComponent is the shell this remote serves on the front door (and the
@@ -47,6 +48,20 @@ describe('AppComponent (standalone dev shell)', () => {
       themed.destroy();
     } finally {
       document.documentElement.style.removeProperty('--sd-header-content');
+    }
+  });
+
+  it("comes up in the member's theme that the shell kept on this device (#1583)", () => {
+    localStorage.setItem(MEMBER_THEME_KEY, JSON.stringify({ v: 1, theme: 'trans', tokens: { '--sd-bg-1': '#203040' } }));
+    try {
+      const themed = TestBed.createComponent(AppComponent);
+      themed.detectChanges();
+      expect(document.documentElement.style.getPropertyValue('--hug-bg-1')).toBe('#203040');
+      themed.destroy();
+    } finally {
+      localStorage.removeItem(MEMBER_THEME_KEY);
+      document.documentElement.style.removeProperty('--sd-bg-1');
+      document.documentElement.style.removeProperty('--hug-bg-1');
     }
   });
 

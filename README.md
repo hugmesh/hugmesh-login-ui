@@ -124,6 +124,16 @@ background image: a theme that says "no animation" has not said "no picture". Th
 covers the image, like an explicit `SNAP_BG_EFFECT`. `prefers-reduced-motion` outranks everything
 on this list: the effect is never started and its chunks are never fetched.
 
+### The member's own theme
+
+A member can pick a theme in their profile, and the domain's theme policy can set or force one
+(hugmesh-generator#1583). While the member is signed in, the host shell applies it and keeps what it
+applied in `localStorage['hug.memberTheme']` on that device. This page reads it back at start
+(`src/app/member-theme.ts`) and sets the same `--sd-*` tokens and their `--hug-*` twins on `<html>`,
+so the sign-in page looks like the site the member just left. Nothing is derived here. The stored
+text is treated as untrusted: only `--sd-*` names and values with no `url(`, no `;{}<>\\` and no
+control characters are applied. With nothing stored, the domain's `hug-theme.css` shows as before.
+
 ### Bringing your own background file
 
 An operator background is a **themeable asset**, not an upload. This repo has no upload endpoint.

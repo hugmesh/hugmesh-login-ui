@@ -3,6 +3,7 @@ import { Title } from '@angular/platform-browser';
 import { RouterOutlet } from '@angular/router';
 import { LoginBackgroundComponent } from './login-background.component';
 import { readBrandName } from './brand-name';
+import { applyMemberTheme } from './member-theme';
 
 /**
  * Shell for the Login remote — and, on this platform, the document real users get.
@@ -23,6 +24,9 @@ import { readBrandName } from './brand-name';
 })
 export class AppComponent {
   constructor() {
+    // The member's own theme, kept by the host shell on this device (#1583), goes on before the backdrop
+    // and the brand name read the tokens, so the whole page comes up in it.
+    applyMemberTheme(typeof document === 'undefined' ? null : document.documentElement);
     // The tab/history title names the brand the page signs you in to, like its heading does (the theme's
     // header text); a page with no theme keeps the title index.html ships, "HugMesh Login".
     inject(Title).setTitle(`${readBrandName('HugMesh')} Login`);

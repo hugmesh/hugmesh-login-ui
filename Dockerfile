@@ -3,9 +3,7 @@
 # hugmesh.net host can fetch its remoteEntry.json cross-origin.
 # Deployed to the hugmesh-frontend namespace, fronted by the fe-gateway at
 # /login.
-# The build stage runs on the builder's own processor: what it makes (a jar or static
-# files) is the same for every architecture. Only the final stage is per platform.
-FROM --platform=$BUILDPLATFORM node:24-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm install --no-audit --no-fund

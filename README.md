@@ -86,6 +86,7 @@ unusable image falls to the themed gradient. The allowlists live in `src/app/bac
 
 The theme can declare the background effect itself. It rides the same `HUG_THEME_CSS` transport as
 the colors (`docker-entrypoint.d/50-hug-theme.sh`; `SNAP_THEME_CSS` is still read as a fallback).
+A theme saved for the domain in the admin console (`/bff/public/theme.css`) is linked after it and wins.
 Picking an effect in the generator's Themes editor therefore needs no per-service env.
 **The contract** is shared with [hugmesh-host-shell#19](https://github.com/hugmesh/hugmesh-host-shell/issues/19).
 host-shell PR #20 delivered the first half of that issue.

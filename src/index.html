@@ -52,13 +52,6 @@
        (zero-byte) on unbranded deploys, so the shipped defaults render.
        RELATIVE path for the same /login base-href reason as snap-config.js. -->
   <link rel="stylesheet" href="hug-theme.css" />
-  <!-- The theme an admin SAVED for this domain (hugmesh-host-shell #294), served by
-       admin-bff and picked by the host the page was asked for. ROOT-ABSOLUTE, unlike the
-       files above: it belongs to the front door, not to this container. It comes AFTER
-       the start-up theme and uses the same doubled selector, so a saved value wins. A
-       domain with nothing saved gets an empty sheet and keeps the start-up theme. If
-       admin-bff does not answer, the browser skips the sheet and sign-in still shows. -->
-  <link rel="stylesheet" href="/bff/public/theme.css" />
 </head>
 <body>
   <hug-login-root></hug-login-root>
